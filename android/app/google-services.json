@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "67247525526",
+    "project_id": "prarunafoundation-28b3a",
+    "storage_bucket": "prarunafoundation-28b3a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:67247525526:android:acc209ce04e91c0975fcb7",
+        "android_client_info": {
+          "package_name": "com.praruna.foundation"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "67247525526-hl8jmufo5409ihkoknpliq5iagf26sfi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.praruna.foundation",
+            "certificate_hash": "65320538bbf78e9780da88809f918f342506164a"
+          }
+        },
+        {
+          "client_id": "67247525526-hl8jmufo5409ihkoknpliq5iagf26sfi.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCL7Rr6vbNBg0VxTjRiRrbxdIoo60YwPtM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "67247525526-hl8jmufo5409ihkoknpliq5iagf26sfi.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "67247525526-e5m87ejjnavege74ua0n6qmjk6hviqh5.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.praruna.foundation"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
