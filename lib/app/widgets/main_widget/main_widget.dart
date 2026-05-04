@@ -432,13 +432,13 @@ class MainWidget{
         },
         behavior: HitTestBehavior.opaque,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             
 
-            SvgPicture.asset(icon, colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),),
+            SvgPicture.asset(icon, width: 24, height: 24, colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),),
 
-            space(6),
+            space(4),
 
             AnimatedOpacity(
               duration: const Duration(milliseconds: 300),
@@ -466,6 +466,7 @@ class MainWidget{
   }
 
   static Widget homeNavItem(PageNames thisPage, PageNames selectedPage,Function onTap){
+    final diamondFill = Color.lerp(green91(), Colors.black, 0.14)!;
     return SizedBox(
       width: getSize().width * .18,
       child: GestureDetector(
@@ -474,26 +475,35 @@ class MainWidget{
         },
         behavior: HitTestBehavior.opaque,
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            
-
-            Stack(
-              children: [
-                
-                Center(child: SvgPicture.asset(AppAssets.homeNavSvg, colorFilter:  ColorFilter.mode(green91(), BlendMode.srcIn),)),
-                
-                Positioned(
-                  bottom: 4,
-                  top: 0,
-                  right: 0,
-                  left: 0,
-                  child: Center(child: SvgPicture.asset(AppAssets.homeSvg, colorFilter:  const ColorFilter.mode(Colors.white, BlendMode.srcIn), width: 15))
-                ),
-              ],
+            SizedBox(
+              height: 44,
+              width: double.infinity,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  SvgPicture.asset(
+                    AppAssets.homeNavSvg,
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.contain,
+                    colorFilter: ColorFilter.mode(diamondFill, BlendMode.srcIn),
+                  ),
+                  SvgPicture.asset(
+                    AppAssets.homeSvg,
+                    width: 21,
+                    height: 21,
+                    fit: BoxFit.contain,
+                    colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                  ),
+                ],
+              ),
             ),
 
-            space(6),
+            space(4),
 
             AnimatedOpacity(
               duration: const Duration(milliseconds: 300),
@@ -508,7 +518,7 @@ class MainWidget{
 
             AnimatedCrossFade(
               firstChild: SvgPicture.asset(AppAssets.navArrowSvg), 
-              secondChild: const SizedBox(height: 5,), 
+              secondChild: const SizedBox(), 
               crossFadeState: thisPage == selectedPage ? CrossFadeState.showFirst : CrossFadeState.showSecond, 
               duration: const Duration(milliseconds: 300),
             )

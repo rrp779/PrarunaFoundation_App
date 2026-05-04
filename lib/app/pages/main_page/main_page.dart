@@ -20,7 +20,6 @@ import 'package:prarunafoundation_new_app/common/data/app_language.dart';
 import 'package:prarunafoundation_new_app/common/database/app_database.dart';
 import 'package:prarunafoundation_new_app/common/utils/app_text.dart';
 import 'package:prarunafoundation_new_app/config/colors.dart';
-import 'package:prarunafoundation_new_app/config/theme/light_colors.dart';
 import 'package:prarunafoundation_new_app/locator.dart';
 
 import '../../../common/enums/page_name_enum.dart';
@@ -40,7 +39,7 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
 
-  double bottomNavHeight = 110;
+  double bottomNavHeight = 65;
   
   @override
   void initState() {
@@ -104,7 +103,7 @@ class _MainPageState extends State<MainPage> {
   
   @override
   Widget build(BuildContext context) {
-    bottomNavHeight = 110;
+    bottomNavHeight = 65;
     
 
     if( !kIsWeb ){
@@ -190,89 +189,82 @@ class _MainPageState extends State<MainPage> {
                 child: Consumer<PageProvider>(
                   builder: (context, pageProvider, _) {
                     return SafeArea(
-                      bottom: !kIsWeb && Platform.isAndroid,
+                      bottom: false,
                       top: false,
                       child: Scaffold(
-                        backgroundColor: Colors.transparent,
+                        backgroundColor: green77(),
                         resizeToAvoidBottomInset: false,
-                        extendBody: true,
+                        // Bottom bar overlap fix: body must not extend behind bottomNavigationBar.
+                        extendBody: false,
       
-                        body: pageProvider.pages[pageProvider.page],
+                        body: Column(
+                          children: [
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: const BorderRadius.only(
+                                  bottomLeft: Radius.circular(42),
+                                  bottomRight: Radius.circular(42),
+                                ),
+                                child: pageProvider.pages[pageProvider.page] ?? const SizedBox(),
+                              ),
+                            ),
+                            Container(
+                              height: 0,
+                              color: green77(),
+                            ),
+                          ],
+                        ),
                     
       
-                        bottomNavigationBar: Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Consumer<DrawerProvider>(
-                            builder: (context, drawerProvider, _) {
-                              return Stack(
-                                children: [
-                                  
-                                  // background
-                                  Positioned.fill(
-                                    bottom: 0,
-                                    top: getSize().height - bottomNavHeight,
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.vertical(
-                                        bottom: drawerProvider.isOpenDrawer ? const Radius.circular(kIsWeb ? 0 : 20) : Radius.zero
-                                      ),
-                                      child: ClipPath(
-                                        clipper: BottomNavClipper(),
-                                                                      
-                                        child: Container(
-                                          width: getSize().width,
-                                          height: 100,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: [
-                                                lightGreen77(),
-                                                green4B
-                                              ],
-                                              begin: Alignment.topLeft,
-                                              end: Alignment.bottomRight
-                                            )
-                                          ),
-                                        ),
-                                                                      
-                                                                      
-                                      ),
-                                    ),
+                        bottomNavigationBar: SizedBox(
+                          height: 70 + MediaQuery.of(context).padding.bottom, // bottomNavHeight(65) + 5 for home button
+                          child: Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                    color: green77(),
                                   ),
-                                                
-                                  Positioned.fill(
-                                    bottom: -15,
-                                    top: getSize().height - bottomNavHeight,
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        
-                                        MainWidget.navItem(PageNames.categories, pageProvider.page, appText.categories, AppAssets.categorySvg, (){
-                                          pageProvider.setPage(PageNames.categories);
-                                        }),
-                                        
-                                        MainWidget.navItem(PageNames.providers, pageProvider.page, appText.providers, AppAssets.provideresSvg, (){
-                                          pageProvider.setPage(PageNames.providers);
-                                        }),
-                                                
-                                                
-                                        MainWidget.homeNavItem(PageNames.home, pageProvider.page, (){
+                                ),
+                                Positioned(
+                                  left: 0,
+                                  right: 0,
+                                  top: 0,
+                                  bottom: 0,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      MainWidget.navItem(PageNames.categories, pageProvider.page, appText.categories, AppAssets.categorySvg, (){
+                                        pageProvider.setPage(PageNames.categories);
+                                      }),
+                                      MainWidget.navItem(PageNames.providers, pageProvider.page, appText.providers, AppAssets.provideresSvg, (){
+                                        pageProvider.setPage(PageNames.providers);
+                                      }),
+                                      Transform.translate(
+                                        offset: const Offset(0, -26),
+                                        child: MainWidget.homeNavItem(PageNames.home, pageProvider.page, (){
                                           pageProvider.setPage(PageNames.home);
                                         }),
-                                        
-                                        
-                                        MainWidget.navItem(PageNames.blog, pageProvider.page, appText.blog, AppAssets.blogSvg, (){
-                                          pageProvider.setPage(PageNames.blog);
-                                        }),
-                                        
-                                        MainWidget.navItem(PageNames.myClasses, pageProvider.page, appText.myClassess, AppAssets.classesSvg, (){
-                                          pageProvider.setPage(PageNames.myClasses);
-                                        }),
-                                                
-                                      ],
-                                    )
-                                  )
-                                ],
-                              );
-                            }
+                                      ),
+                                      MainWidget.navItem(PageNames.blog, pageProvider.page, appText.blog, AppAssets.blogSvg, (){
+                                        pageProvider.setPage(PageNames.blog);
+                                      }),
+                                      MainWidget.navItem(PageNames.myClasses, pageProvider.page, appText.myClassess, AppAssets.classesSvg, (){
+                                        pageProvider.setPage(PageNames.myClasses);
+                                      }),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                     
@@ -287,44 +279,4 @@ class _MainPageState extends State<MainPage> {
       ),
     );
   }
-}
-
-class BottomNavClipper extends CustomClipper<Path>{
-  @override
-  Path getClip(Size size) {
-    
-    double height = size.height;
-    double width = size.width;
-
-    Path path = Path();
-
-    path.lineTo(0, 0);
-    path.lineTo(0, height);
-    path.lineTo(width, height);
-
-    path.lineTo(size.width, 0);
-    path.quadraticBezierTo(
-      width, 
-      45, 
-      width - 45,
-      45
-    );
-    
-    path.lineTo(45, 45);
-
-    path.quadraticBezierTo(
-      0, 
-      45, 
-      0,
-      0
-    );
-
-    // path.moveTo(0, 0);
-    path.close();
-    return path;
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => true;
-  
 }
