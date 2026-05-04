@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'package:prarunafoundation_new_app/app/models/register_config_model.dart';
+import 'package:prarunafoundation_new_app/common/components.dart';
 import 'package:prarunafoundation_new_app/common/data/app_data.dart';
 import 'package:prarunafoundation_new_app/common/enums/error_enum.dart';
 import 'package:prarunafoundation_new_app/common/utils/constants.dart';
@@ -145,6 +147,9 @@ class AuthenticationService{
       }
 
     }catch(e){
+      if (e is TimeoutException) {
+        showSnackBar(ErrorEnum.error, null, desc: 'Request timed out. Please check your connection and try again.');
+      }
       return null;
     }
   }
@@ -199,6 +204,9 @@ class AuthenticationService{
       }
 
     }catch(e){
+      if (e is TimeoutException) {
+        showSnackBar(ErrorEnum.error, null, desc: 'Request timed out. Please check your connection and try again.');
+      }
       return null;
     }
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart' as dio;
 import 'package:http/http.dart' as http;
@@ -36,9 +37,18 @@ Future<Response> httpGet(String url,{Map<String, String> headers = const {},bool
   );
 
   request.headers.addAll(headers);
-  http.StreamedResponse response = await request.send();
+  http.StreamedResponse response = await request.send().timeout(
+    const Duration(seconds: 30),
+    onTimeout: () => throw TimeoutException('HTTP GET timed out after 30 seconds'),
+  );
 
-  http.Response res = http.Response(await response.stream.bytesToString(), response.statusCode);
+  http.Response res = http.Response(
+    await response.stream.bytesToString().timeout(
+      const Duration(seconds: 30),
+      onTimeout: () => throw TimeoutException('Reading GET response timed out after 30 seconds'),
+    ),
+    response.statusCode,
+  );
 
 
   // ip empty state
@@ -94,9 +104,21 @@ Future<Response> httpPost(String url, dynamic body,{Map<String, String> headers 
 
   request.body = myBody;
   request.headers.addAll(headers);
-  http.StreamedResponse response = await request.send();
 
-  http.Response res = http.Response(await response.stream.bytesToString(), response.statusCode);
+  // Prevent signup/login (and other POSTs) from hanging forever with no response —
+  // otherwise callers never reach code that clears loading indicators.
+  http.StreamedResponse response = await request.send().timeout(
+    const Duration(seconds: 30),
+    onTimeout: () => throw TimeoutException('HTTP POST timed out after 30 seconds'),
+  );
+
+  http.Response res = http.Response(
+    await response.stream.bytesToString().timeout(
+      const Duration(seconds: 30),
+      onTimeout: () => throw TimeoutException('Reading POST response timed out after 30 seconds'),
+    ),
+    response.statusCode,
+  );
 
   if (res.statusCode == 401) {
     if(isRedirectingStatusCode){

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:prarunafoundation_new_app/app/models/register_config_model.dart';
@@ -409,87 +411,96 @@ class _RegisterPageState extends State<RegisterPage> {
       
 
                               if(passwordController.text.trim().compareTo(retypePasswordController.text.trim()) == 0 ){
-      
+
                                 setState(() {
                                   isSendingData = true;
                                 });
                                 
-                                // if(registerConfig?.registerMethod == 'email'){
-                                if(otherRegisterMethod == 'email'){
-                                  Map? res = await AuthenticationService.registerWithEmail( // email
-                                    // registerConfig?.registerMethod ?? '',
-                                    otherRegisterMethod!,
-                                    mailController.text.trim(), 
-                                    passwordController.text.trim(), 
-                                    retypePasswordController.text.trim(),
-                                    accountType,
-                                    registerConfig?.formFields?.fields
-                                  );
-      
-                                  
-                                  if(res != null){
-                                    if(registerConfig?.disableRegistrationVerification ?? false){
-                                      locator<PageProvider>().setPage(PageNames.home);
-                                      nextRoute(MainPage.pageName, arguments: res['user_id']);
-                                    }else{
-
-                                      if(res['step'] == 'stored' || res['step'] == 'go_step_2'){
-                                        nextRoute(VerifyCodePage.pageName, arguments: {
-                                          'user_id' : res['user_id'],
-                                          'email': mailController.text.trim(),
-                                          'password': passwordController.text.trim(),
-                                          'retypePassword': retypePasswordController.text.trim(),
-                                        });
+                                try {
+                                  // if(registerConfig?.registerMethod == 'email'){
+                                  if(otherRegisterMethod == 'email'){
+                                    Map? res = await AuthenticationService.registerWithEmail( // email
+                                      // registerConfig?.registerMethod ?? '',
+                                      otherRegisterMethod!,
+                                      mailController.text.trim(), 
+                                      passwordController.text.trim(), 
+                                      retypePasswordController.text.trim(),
+                                      accountType,
+                                      registerConfig?.formFields?.fields
+                                    );
         
-                                      }else if(res['step'] == 'go_step_3'){
-                                        AppData.canShowFinalizeSheet = true;
+                                    
+                                    if(res != null){
+                                      if(registerConfig?.disableRegistrationVerification ?? false){
                                         locator<PageProvider>().setPage(PageNames.home);
                                         nextRoute(MainPage.pageName, arguments: res['user_id']);
+                                      }else{
+
+                                        if(res['step'] == 'stored' || res['step'] == 'go_step_2'){
+                                          nextRoute(VerifyCodePage.pageName, arguments: {
+                                            'user_id' : res['user_id'],
+                                            'email': mailController.text.trim(),
+                                            'password': passwordController.text.trim(),
+                                            'retypePassword': retypePasswordController.text.trim(),
+                                          });
+          
+                                        }else if(res['step'] == 'go_step_3'){
+                                          AppData.canShowFinalizeSheet = true;
+                                          locator<PageProvider>().setPage(PageNames.home);
+                                          nextRoute(MainPage.pageName, arguments: res['user_id']);
+                                        }
+                                      }
+
+                                    }
+        
+                                  }else{
+        
+                                    Map? res = await AuthenticationService.registerWithPhone( // mobile
+                                      // registerConfig?.registerMethod ?? '',
+                                      otherRegisterMethod!,
+                                      countryCode.dialCode.toString(),
+                                      phoneController.text.trim(), 
+                                      passwordController.text.trim(), 
+                                      retypePasswordController.text.trim(),
+                                      accountType,
+                                      registerConfig?.formFields?.fields
+                                    );
+                                    
+                                    if(res != null){
+                                      if(registerConfig?.disableRegistrationVerification ?? false){
+                                        locator<PageProvider>().setPage(PageNames.home);
+                                        nextRoute(MainPage.pageName, arguments: res['user_id']);
+                                      }else{
+                                        if(res['step'] == 'stored' || res['step'] == 'go_step_2'){
+                                        
+                                          nextRoute(VerifyCodePage.pageName, arguments: {
+                                            'user_id' : res['user_id'],
+                                            'countryCode': countryCode.dialCode.toString(),
+                                            'phone': phoneController.text.trim(),
+                                            'password': passwordController.text.trim(),
+                                            'retypePassword': retypePasswordController.text.trim()
+                                          });
+          
+                                        }else if(res['step'] == 'go_step_3'){
+                                          AppData.canShowFinalizeSheet = true;
+                                          locator<PageProvider>().setPage(PageNames.home);
+                                          nextRoute(MainPage.pageName, arguments: res['user_id']);
+                                        }
                                       }
                                     }
-
                                   }
-      
-                                }else{
-      
-                                  Map? res = await AuthenticationService.registerWithPhone( // mobile
-                                    // registerConfig?.registerMethod ?? '',
-                                    otherRegisterMethod!,
-                                    countryCode.dialCode.toString(),
-                                    phoneController.text.trim(), 
-                                    passwordController.text.trim(), 
-                                    retypePasswordController.text.trim(),
-                                    accountType,
-                                    registerConfig?.formFields?.fields
-                                  );
-                                  
-                                  if(res != null){
-                                    if(registerConfig?.disableRegistrationVerification ?? false){
-                                      locator<PageProvider>().setPage(PageNames.home);
-                                      nextRoute(MainPage.pageName, arguments: res['user_id']);
-                                    }else{
-                                      if(res['step'] == 'stored' || res['step'] == 'go_step_2'){
-                                      
-                                        nextRoute(VerifyCodePage.pageName, arguments: {
-                                          'user_id' : res['user_id'],
-                                          'countryCode': countryCode.dialCode.toString(),
-                                          'phone': phoneController.text.trim(),
-                                          'password': passwordController.text.trim(),
-                                          'retypePassword': retypePasswordController.text.trim()
-                                        });
-        
-                                      }else if(res['step'] == 'go_step_3'){
-                                        AppData.canShowFinalizeSheet = true;
-                                        locator<PageProvider>().setPage(PageNames.home);
-                                        nextRoute(MainPage.pageName, arguments: res['user_id']);
-                                      }
-                                    }
+                                } catch (e) {
+                                  final String message = e is TimeoutException
+                                      ? 'Request timed out. Please check your connection and try again.'
+                                      : e.toString();
+                                  showSnackBar(ErrorEnum.error, null, desc: message);
+                                } finally {
+                                  if (mounted) {
+                                    setState(() {
+                                      isSendingData = false;
+                                    });
                                   }
                                 }
-                        
-                                setState(() {
-                                  isSendingData = false;
-                                });
                               }
                       
                             }
