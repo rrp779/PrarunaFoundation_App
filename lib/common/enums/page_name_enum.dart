@@ -1,6 +1,6 @@
 enum PageNames{
   home,
-  blog,
+  store,
   providers,
   categories,
   myClasses

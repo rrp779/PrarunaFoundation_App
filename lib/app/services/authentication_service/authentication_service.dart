@@ -104,7 +104,8 @@ class AuthenticationService{
         "country_code": null,
         'email': email,
         'password': password,
-        'password_confirmation': repeatPassword
+        'password_confirmation': repeatPassword,
+        if (accountType != null && accountType.trim().isNotEmpty) 'role_name': accountType,
       };
       
       if(fields != null){
@@ -121,7 +122,7 @@ class AuthenticationService{
           }
         }
 
-        body.addEntries({'fields': bodyFields.toString()}.entries);        
+        body.addEntries({'fields': bodyFields}.entries);        
       }
       print(body);
 
@@ -164,6 +165,7 @@ class AuthenticationService{
         'mobile': mobile,
         'password': password,
         'password_confirmation': repeatPassword,
+        if (accountType != null && accountType.trim().isNotEmpty) 'role_name': accountType,
       };
       print(body);
       
@@ -181,7 +183,7 @@ class AuthenticationService{
           }
         }
 
-        body.addEntries({'fields': bodyFields.toString()}.entries);        
+        body.addEntries({'fields': bodyFields}.entries);        
       }
 
       Response res = await httpPost(

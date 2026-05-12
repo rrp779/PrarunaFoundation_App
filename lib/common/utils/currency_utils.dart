@@ -47,7 +47,10 @@ class CurrencyUtils{
     }
 
     CurrencyModel currency =  PublicData.currencyListData[PublicData.currencyListData.indexWhere((element) => element.currency == userCurrency)];
-    double newPrice = (price ?? 0.0) * (currency.exchangeRate ?? 1.0);
+    final rate = (currency.exchangeRate == null || (currency.exchangeRate ?? 0) <= 0)
+        ? 1.0
+        : (currency.exchangeRate as num).toDouble();
+    double newPrice = (price ?? 0.0) * rate;
 
     switch (currency.currencyPosition) {
       case 'right':

@@ -76,8 +76,8 @@ class _RegisterPageState extends State<RegisterPage> {
     
     super.initState();
 
-    if(PublicData.apiConfigData['selectRolesDuringRegistration'] != null){
-      selectRolesDuringRegistration = ((PublicData.apiConfigData['selectRolesDuringRegistration']) as List<dynamic>).toList();
+    if(PublicData.apiConfigData?['selectRolesDuringRegistration'] != null){
+      selectRolesDuringRegistration = ((PublicData.apiConfigData?['selectRolesDuringRegistration']) as List<dynamic>).toList();
     }
 
     if((PublicData.apiConfigData?['register_method'] ?? '') == 'email'){

@@ -254,8 +254,8 @@ class _MainPageState extends State<MainPage> {
                                           pageProvider.setPage(PageNames.home);
                                         }),
                                       ),
-                                      MainWidget.navItem(PageNames.blog, pageProvider.page, appText.blog, AppAssets.blogSvg, (){
-                                        pageProvider.setPage(PageNames.blog);
+                                      MainWidget.navItem(PageNames.store, pageProvider.page, 'Store', AppAssets.blogSvg, (){
+                                        pageProvider.setPage(PageNames.store);
                                       }),
                                       MainWidget.navItem(PageNames.myClasses, pageProvider.page, appText.myClassess, AppAssets.classesSvg, (){
                                         pageProvider.setPage(PageNames.myClasses);

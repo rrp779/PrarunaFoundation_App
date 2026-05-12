@@ -27,9 +27,15 @@ class CartService{
       );
       
       var jsonResponse = jsonDecode(res.body);
-      
+      print('CART AMOUNTS: ${jsonResponse['data']?['cart']?['amounts']}');
+      print('CART ITEM 0 PRICE: ${jsonResponse['data']?['cart']?['items']?[0]?['price']}');
+      print('CART LIST RESPONSE: ${res.body}');
       
       if(jsonResponse['success']){
+          final cartModel = CartModel.fromJson(jsonResponse['data']?['cart'] ?? {});
+          print('PARSED SUBTOTAL: ${cartModel.amounts?.subTotal}');
+          print('PARSED TOTAL: ${cartModel.amounts?.total}');
+          print('PARSED ITEM 0 PRICE: ${cartModel.items?.first?.price}');
         locator<UserProvider>().setCartData(CartModel.fromJson(jsonResponse['data']?['cart'] ?? {}));
         return CartModel.fromJson(jsonResponse['data']?['cart'] ?? {});
       }else{
@@ -249,6 +255,39 @@ class CartService{
       }
 
     }catch(e){
+      return false;
+    }
+  }
+
+      static Future<bool> addStoreProduct({
+      required int productId,
+      int quantity = 1,
+      String? specifications,
+    }) async {
+      try {
+        String url = '${Constants.baseUrl}panel/cart';
+        Response res = await httpPostWithToken(
+          url,
+          {
+            "item_id": productId.toString(),
+            "item_name": "product",
+            "quantity": quantity.toString(),
+            "specifications": specifications ?? "",
+            "ticket_id": "",
+          },
+          isRedirectingStatusCode: false,
+        );
+
+      var jsonResponse = jsonDecode(res.body);
+      print('ADD TO CART RESPONSE: ${res.body}');
+      if (jsonResponse['success']) {
+        getCart();
+        return true;
+      } else {
+        ErrorHandler().showError(ErrorEnum.error, jsonResponse, readMessage: true);
+        return false;
+      }
+    } catch (e) {
       return false;
     }
   }

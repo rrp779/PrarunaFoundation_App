@@ -56,6 +56,34 @@ class ProvidersService{
     }
   }
 
+  /// Guest search for instructor names (e.g. store vendor picker). Requires 3+ chars on caller side.
+  static Future<List<UserModel>> searchInstructors({required String query}) async {
+    final List<UserModel> data = [];
+    final t = query.trim();
+    if (t.length < 3) return data;
+    try {
+      final String url =
+          '${Constants.baseUrl}providers/instructors?p=1&search=${Uri.encodeQueryComponent(t)}';
+      final Response res = await httpGet(url);
+      final jsonRes = jsonDecode(res.body) as Map<String, dynamic>;
+      if (jsonRes['success'] == true && jsonRes['data'] is Map<String, dynamic>) {
+        final dynamic users = (jsonRes['data'] as Map<String, dynamic>)['users'];
+        if (users is List) {
+          for (final dynamic json in users) {
+            if (json is Map<String, dynamic>) {
+              data.add(UserModel.fromJson(json));
+            } else if (json is Map) {
+              data.add(UserModel.fromJson(Map<String, dynamic>.from(json)));
+            }
+          }
+        }
+      }
+      return data;
+    } catch (e) {
+      return data;
+    }
+  }
+
   static Future<List<UserModel>> getOrganizations({List<CategoryModel> categories= const [], String? sort, bool availableForMeetings=false, bool freeMeetings=false, bool discount=false, bool downloadable=false})async{
     List<UserModel> data = [];
     try{

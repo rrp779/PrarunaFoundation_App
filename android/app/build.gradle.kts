@@ -38,20 +38,20 @@ android {
     }
 
 
-    signingConfigs {
-        create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String
-            keyPassword = keystoreProperties["keyPassword"] as String
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String
-        }
+signingConfigs {
+    create("release") {
+        keyAlias = keystoreProperties["keyAlias"]?.toString() ?: ""
+        keyPassword = keystoreProperties["keyPassword"]?.toString() ?: ""
+        storeFile = keystoreProperties["storeFile"]?.let { file(it.toString()) }
+        storePassword = keystoreProperties["storePassword"]?.toString() ?: ""
     }
-    
-    buildTypes {
-        release {
-            signingConfig = signingConfigs.getByName("release")
-        }
+}
+
+buildTypes {
+    release {
+        signingConfig = signingConfigs.getByName("debug") // use debug for now
     }
+}
 
     kotlinOptions {
         jvmTarget = "1.8"

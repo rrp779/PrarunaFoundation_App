@@ -6,6 +6,8 @@ class AppAssets {
   
 
   static const String placePng = '${_basePng}place.jpg';
+  /// 3D shop illustration in Store page header (top-right).
+  static const String storeHeaderShopPng = '${_basePng}store_header_shop.png';
   static const String splashPng = '${_basePng}splash-bg.png';
   static const String introBgPng = '${_basePng}intro-bg.png';
   static const String paypalPng = '${_basePng}paypal.png';
@@ -46,6 +48,8 @@ class AppAssets {
   static const String appbarLineSvg = '${_baseSvg}appbar-line.svg';
   static const String menuSvg = '${_baseSvg}menu.svg';
   static const String basketSvg = '${_baseSvg}basket.svg';
+  /// Shopping bag / store tab (uses basket artwork; tint via SvgPicture colorFilter).
+  static const String storeSvg = '${_baseSvg}basket.svg';
   static const String notificationSvg = '${_baseSvg}notification.svg';
   static const String hiSvg = '${_baseSvg}hi.svg';
   static const String starYellowSvg = '${_baseSvg}star-yellow.svg';

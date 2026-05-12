@@ -31,12 +31,33 @@ class _CartPageState extends State<CartPage> {
   bool isLoadingWebCheckout = false;
 
   int? discountId;
+  late UserProvider _userProvider;
+  bool _isUserProviderListenerAttached = false;
 
 
   @override
   void initState() {
     super.initState();
-    getData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _userProvider = context.read<UserProvider>();
+      _userProvider.addListener(_onUserProviderChanged);
+      _isUserProviderListenerAttached = true;
+      getData();
+    });
+  }
+
+  void _onUserProviderChanged() {
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    if (_isUserProviderListenerAttached) {
+      _userProvider.removeListener(_onUserProviderChanged);
+    }
+    super.dispose();
   }
 
   getData() async {
@@ -47,6 +68,7 @@ class _CartPageState extends State<CartPage> {
 
     await CartService.getCart();
 
+    if (!mounted) return;
     setState(() {
       isLoading = false;
     });
@@ -59,6 +81,7 @@ class _CartPageState extends State<CartPage> {
     return directionality(
       child: Consumer<UserProvider>(
         builder: (context, userProvdider, _) {
+          final amounts = userProvdider.cartData?.amounts;
           
           return Scaffold(
             
@@ -166,9 +189,14 @@ class _CartPageState extends State<CartPage> {
                                         id: userProvdider.cartData?.items?[index].id,
                                         image: userProvdider.cartData?.items?[index].image,
                                         price: userProvdider.cartData?.items?[index].price,
-                                        discountPercent: (userProvdider.cartData?.items?[index].discount) != null 
-                                            ? ((((userProvdider.cartData?.items?[index].price ?? 1) - (userProvdider.cartData?.items?[index].discount ?? 1)) / 100 ) * 100).toInt()
-                                            : 0,
+                                        discountPercent: () {
+                                          final item = userProvdider.cartData?.items?[index];
+                                          final price = item?.price ?? 0;
+                                          final discountPrice = item?.discount ?? 0;
+                                          final hasDiscount = discountPrice > 0 && discountPrice < price;
+                                          if (!hasDiscount || price <= 0) return 0;
+                                          return (((price - discountPrice) / price) * 100).toInt();
+                                        }(),
                                         rate: userProvdider.cartData?.items?[index].rate,
                                         title: userProvdider.cartData?.items?[index].title,
 
@@ -243,25 +271,25 @@ class _CartPageState extends State<CartPage> {
                         // sub total
                         cartItem(
                           appText.subtotal, 
-                          CurrencyUtils.calculator(userProvdider.cartData?.amounts?.subTotal ?? 0)
+                          CurrencyUtils.calculator(amounts?.subTotal ?? 0)
                         ),
                         
                         // Discount
                         cartItem(
                           appText.discount, 
-                          CurrencyUtils.calculator(userProvdider.cartData?.amounts?.totalDiscount ?? 0)
+                          CurrencyUtils.calculator(amounts?.totalDiscount ?? 0)
                         ),
                         
                         // Tax
                         cartItem(
-                          '${appText.tax} (${userProvdider.cartData?.amounts?.tax ?? 0}%)', 
-                          CurrencyUtils.calculator(userProvdider.cartData?.amounts?.taxPrice ?? 0)
+                          '${appText.tax} (${amounts?.tax ?? 0}%)', 
+                          CurrencyUtils.calculator(amounts?.taxPrice ?? 0)
                         ),
 
                         // Total
                         cartItem(
                           appText.total, 
-                          CurrencyUtils.calculator(userProvdider.cartData?.amounts?.total ?? 0)
+                          CurrencyUtils.calculator(amounts?.total ?? 0)
                         ),
 
                         space(6),
